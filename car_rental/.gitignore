@@ -9,6 +9,7 @@ __pycache__/
 media/cars/*
 !media/cars/.gitkeep
 staticfiles/
+api/__pycache__/
 
 # IDE / OS
 .vscode/

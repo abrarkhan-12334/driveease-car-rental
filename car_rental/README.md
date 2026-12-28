@@ -69,3 +69,28 @@ car_rental/
 - **Django Admin**: http://127.0.0.1:8000/admin/
 - **Admin Login**: `admin` / `Admin@123`
 - **Customer Logins**: `ali` / `Customer@123` or `sara` / `Customer@123`
+
+## Vercel Deployment
+
+The repository includes a Vercel entry point and production static-file settings.
+
+1. Create a hosted PostgreSQL database.
+2. Import this repository into Vercel.
+3. Set these Vercel environment variables:
+   - `DJANGO_SECRET_KEY`: a strong random value
+   - `DJANGO_DEBUG=False`
+   - `DJANGO_ALLOWED_HOSTS=.vercel.app`
+   - `DJANGO_CSRF_TRUSTED_ORIGINS=https://your-project.vercel.app`
+   - `DATABASE_URL`: the hosted PostgreSQL connection URL
+4. Add any custom domain to `DJANGO_ALLOWED_HOSTS` and
+   `DJANGO_CSRF_TRUSTED_ORIGINS`.
+
+Run migrations after the first deploy:
+
+```bat
+python manage.py migrate
+python manage.py seed_data
+```
+
+Uploaded car images need a persistent object-storage service; Vercel's filesystem
+is ephemeral and is not suitable for permanent media uploads.
