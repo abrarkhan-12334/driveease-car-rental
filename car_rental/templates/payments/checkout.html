@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Payment Checkout — DriveEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="alert alert-info small mb-4">
+                <i class="fa-solid fa-circle-info me-2"></i>
+                <strong>Local Development Mode:</strong> Payments are simulated — no real card is charged. The amount due ({{ CURRENCY_SYMBOL }}{{ booking.grand_total }}) is computed securely on the server.
+            </div>
+            <div class="row g-4">
+                <div class="col-md-7">
+                    <div class="de-card p-4">
+                        <h4 class="fw-bold mb-3">Complete Payment</h4>
+                        <form method="post">
+                            {% csrf_token %}
+                            {% for field in form %}
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">{{ field.label }}</label>
+                                    {{ field }}
+                                    <div class="text-danger small">{{ field.errors }}</div>
+                                </div>
+                            {% endfor %}
+                            <button type="submit" class="btn btn-accent btn-lg w-100 mt-2">
+                                <i class="fa-solid fa-lock me-2"></i>Pay {{ CURRENCY_SYMBOL }}{{ booking.grand_total }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="de-card p-4 bg-light">
+                        <h6 class="fw-bold mb-3">Order Summary</h6>
+                        <div class="fw-semibold">{{ booking.car.full_name }}</div>
+                        <div class="small text-muted mb-3">Ref: {{ booking.reference }}</div>
+                        <div class="d-flex justify-content-between small mb-1"><span>Subtotal</span><span>{{ CURRENCY_SYMBOL }}{{ booking.subtotal }}</span></div>
+                        <div class="d-flex justify-content-between small mb-1"><span>Tax</span><span>{{ CURRENCY_SYMBOL }}{{ booking.tax_amount }}</span></div>
+                        <hr>
+                        <div class="d-flex justify-content-between fs-5 fw-bold">
+                            <span>Amount Due</span>
+                            <span class="text-primary">{{ CURRENCY_SYMBOL }}{{ booking.grand_total }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

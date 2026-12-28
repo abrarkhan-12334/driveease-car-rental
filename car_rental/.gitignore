@@ -1,0 +1,17 @@
+# Python / Django
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+
+# Media & Static collection
+media/cars/*
+!media/cars/.gitkeep
+staticfiles/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Book {{ car.full_name }} — DriveEase{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="fw-bold mb-1">Book {{ car.full_name }}</h1>
+        <p class="text-white-50 mb-0">Server-side price calculation and real-time overlap checking keep your booking secure.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="de-card p-4 p-lg-5">
+                <h5 class="fw-bold mb-3">Reservation Details</h5>
+                <form method="post"
+                      data-booking-calc-url="{% url 'bookings:calculate_api' car.pk %}"
+                      data-currency="{{ CURRENCY_SYMBOL }}">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div id="calc-conflict-warning" class="alert alert-danger small d-none"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Pickup Date</label>
+                            {{ form.pickup_date }}
+                            <div class="text-danger small">{{ form.pickup_date.errors }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Return Date</label>
+                            {{ form.return_date }}
+                            <div class="text-danger small">{{ form.return_date.errors }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Pickup Location</label>
+                            {{ form.pickup_location }}
+                            <div class="text-danger small">{{ form.pickup_location.errors }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Return Location</label>
+                            {{ form.return_location }}
+                            <div class="text-danger small">{{ form.return_location.errors }}</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Notes (Optional)</label>
+                            {{ form.notes }}
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button id="booking-submit-btn" type="submit" class="btn btn-accent btn-lg w-100">
+                                <i class="fa-solid fa-check-circle me-2"></i>Continue to Payment
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="de-card p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    {% if car.image %}
+                        <img src="{{ car.image.url }}" class="rounded object-fit-cover" style="width:90px;height:65px;">
+                    {% else %}
+                        <div class="rounded bg-dark text-white d-flex align-items-center justify-content-center" style="width:90px;height:65px;"><i class="fa-solid fa-car-side fa-lg"></i></div>
+                    {% endif %}
+                    <div>
+                        <div class="small text-muted">{{ car.brand.name }} &bull; {{ car.year }}</div>
+                        <h5 class="fw-bold mb-0">{{ car.model_name }}</h5>
+                        <div class="small text-primary fw-semibold">{{ CURRENCY_SYMBOL }}{{ car.daily_price }}/day</div>
+                    </div>
+                </div>
+                <hr>
+                <h6 class="fw-bold mb-3">Estimated Cost</h6>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Duration</span>
+                    <strong id="calc-days">—</strong>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Subtotal</span>
+                    <strong id="calc-subtotal">—</strong>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Tax ({{ TAX_PERCENT }}%)</span>
+                    <strong id="calc-tax">—</strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fs-5 fw-bold">
+                    <span>Total Estimate</span>
+                    <span class="text-primary" id="calc-total">—</span>
+                </div>
+                <p class="small text-muted mt-3 mb-0">
+                    <i class="fa-solid fa-shield-halved text-success me-1"></i>
+                    Final totals are always calculated securely on the server when you confirm.
+                </p>
+
+                {% if upcoming_bookings %}
+                    <hr>
+                    <h6 class="fw-bold small text-uppercase text-muted">Unavailable Dates</h6>
+                    <ul class="list-group list-group-flush small">
+                        {% for b in upcoming_bookings %}
+                            <li class="list-group-item px-0 py-1">{{ b.pickup_date }} &rarr; {{ b.return_date }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

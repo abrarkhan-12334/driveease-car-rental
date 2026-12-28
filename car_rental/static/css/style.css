@@ -1,0 +1,289 @@
+/* ==========================================================================
+   DriveEase Car Rental Management System - Custom Stylesheet
+   Modern Bootstrap 5 Theme | Navy Slate + Electric Blue + Warm Amber
+   ========================================================================== */
+
+:root {
+    --de-primary: #1e3a8a;
+    --de-primary-light: #2563eb;
+    --de-primary-dark: #0f172a;
+    --de-accent: #f59e0b;
+    --de-accent-hover: #d97706;
+    --de-bg: #f8fafc;
+    --de-surface: #ffffff;
+    --de-border: #e2e8f0;
+    --de-text: #0f172a;
+    --de-muted: #64748b;
+    --de-radius: 0.875rem;
+    --de-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    --de-shadow-hover: 0 18px 40px rgba(15, 23, 42, 0.12);
+}
+
+html, body {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--de-bg);
+    color: var(--de-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Navbar */
+.de-navbar {
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
+    padding: 0.85rem 0;
+}
+
+.de-navbar .navbar-brand {
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+}
+
+.de-navbar .navbar-brand .brand-accent {
+    color: var(--de-accent);
+}
+
+.de-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.84);
+    font-weight: 500;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.de-navbar .nav-link:hover,
+.de-navbar .nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+/* Hero Section */
+.de-hero {
+    background:
+        linear-gradient(120deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 58, 138, 0.78) 55%, rgba(15, 23, 42, 0.65) 100%),
+        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=80") center/cover no-repeat;
+    color: #fff;
+    padding: 5.5rem 0 4.5rem;
+    position: relative;
+}
+
+.de-hero h1 {
+    font-size: clamp(2.2rem, 4vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+}
+
+.de-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.de-search-card {
+    background: #fff;
+    border-radius: var(--de-radius);
+    padding: 1.5rem;
+    box-shadow: 0 24px 55px rgba(15, 23, 42, 0.25);
+    color: var(--de-text);
+}
+
+/* Buttons */
+.btn-accent {
+    background-color: var(--de-accent);
+    border-color: var(--de-accent);
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.btn-accent:hover {
+    background-color: var(--de-accent-hover);
+    border-color: var(--de-accent-hover);
+    color: #0f172a;
+}
+
+.btn-brand {
+    background-color: var(--de-primary);
+    border-color: var(--de-primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-brand:hover {
+    background-color: var(--de-primary-light);
+    border-color: var(--de-primary-light);
+    color: #fff;
+}
+
+/* Cards */
+.de-card {
+    background: var(--de-surface);
+    border: 1px solid var(--de-border);
+    border-radius: var(--de-radius);
+    box-shadow: var(--de-shadow);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.de-card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--de-shadow-hover);
+}
+
+.car-card-img-wrap {
+    height: 210px;
+    overflow: hidden;
+    border-radius: var(--de-radius) var(--de-radius) 0 0;
+    background: #e2e8f0;
+    position: relative;
+}
+
+.car-card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.de-card-hover:hover .car-card-img-wrap img {
+    transform: scale(1.05);
+}
+
+.car-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #cbd5e1;
+}
+
+.price-badge {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.status-pill {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+}
+
+.car-specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--de-muted);
+    background: #f8fafc;
+    border-radius: 0.6rem;
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+}
+
+/* KPI Stat Cards */
+.kpi-card {
+    background: #fff;
+    border: 1px solid var(--de-border);
+    border-radius: var(--de-radius);
+    padding: 1.25rem;
+    box-shadow: var(--de-shadow);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+}
+
+.kpi-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.kpi-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--de-text);
+}
+
+.kpi-label {
+    font-size: 0.82rem;
+    color: var(--de-muted);
+    font-weight: 500;
+}
+
+/* Page Banner */
+.page-header {
+    background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 2.5rem 0;
+    margin-bottom: 2rem;
+}
+
+/* Footer */
+.de-footer {
+    background: #0f172a;
+    color: #cbd5e1;
+    margin-top: 4rem;
+    padding: 3rem 0 1.5rem;
+}
+
+.de-footer a {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.de-footer a:hover {
+    color: var(--de-accent);
+}
+
+/* Receipt Print Styles */
+@media print {
+    .no-print, .de-navbar, .de-footer, .alert {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+    }
+    .receipt-sheet {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+}

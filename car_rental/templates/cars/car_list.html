@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Browse Cars — DriveEase{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="fw-bold mb-1">Browse Our Fleet</h1>
+        <p class="text-white-50 mb-0">Showing {{ total_results }} vehicle{{ total_results|pluralize }} matching your criteria.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3">
+            <div class="de-card p-3 p-lg-4 sticky-top" style="top: 90px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="fa-solid fa-filter text-primary me-2"></i>Filters</h6>
+                    <a href="{% url 'cars:list' %}" class="small text-decoration-none">Reset</a>
+                </div>
+                <form method="get" class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label small fw-semibold">Search</label>
+                        <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Name, brand, plate...">
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Brand</label>
+                        <select name="brand" class="form-select form-select-sm">
+                            <option value="">All Brands</option>
+                            {% for brand in brands %}
+                                <option value="{{ brand.id }}" {% if filters.brand == brand.id|stringformat:"s" %}selected{% endif %}>{{ brand.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Fuel Type</label>
+                        <select name="fuel" class="form-select form-select-sm">
+                            <option value="">Any Fuel</option>
+                            {% for val, label in fuel_choices %}
+                                <option value="{{ val }}" {% if filters.fuel == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Transmission</label>
+                        <select name="transmission" class="form-select form-select-sm">
+                            <option value="">Any Transmission</option>
+                            {% for val, label in transmission_choices %}
+                                <option value="{{ val }}" {% if filters.transmission == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Min {{ CURRENCY_SYMBOL }}</label>
+                            <input type="number" name="min_price" value="{{ filters.min_price }}" class="form-control form-control-sm" min="0">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Max {{ CURRENCY_SYMBOL }}</label>
+                            <input type="number" name="max_price" value="{{ filters.max_price }}" class="form-control form-control-sm" min="0">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Availability</label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">All Statuses</option>
+                            {% for val, label in status_choices %}
+                                <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Sort By</label>
+                        <select name="sort" class="form-select form-select-sm">
+                            <option value="featured" {% if filters.sort == 'featured' %}selected{% endif %}>Featured</option>
+                            <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest Model Year</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-brand btn-sm w-100 mt-1">Apply Filters</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Car Grid -->
+        <div class="col-lg-9">
+            <div class="row g-4">
+                {% for car in page_obj %}
+                    <div class="col-md-6 col-xl-4">
+                        {% include "cars/_car_card.html" with car=car %}
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="de-card p-5 text-center text-muted">
+                            <i class="fa-solid fa-magnifying-glass fa-2x mb-2"></i>
+                            <h5 class="fw-semibold">No cars match your filters</h5>
+                            <a href="{% url 'cars:list' %}" class="btn btn-outline-primary btn-sm mt-2">Clear Filters</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="mt-4 d-flex justify-content-center">
+                    <ul class="pagination">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&brand={{ filters.brand }}&fuel={{ filters.fuel }}&transmission={{ filters.transmission }}&sort={{ filters.sort }}">Previous</a></li>
+                        {% endif %}
+                        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&brand={{ filters.brand }}&fuel={{ filters.fuel }}&transmission={{ filters.transmission }}&sort={{ filters.sort }}">Next</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

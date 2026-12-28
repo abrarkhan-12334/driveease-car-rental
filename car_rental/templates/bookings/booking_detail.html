@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.reference }} — DriveEase{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="fw-bold mb-1">Booking {{ booking.reference }}</h1>
+            <p class="text-white-50 mb-0">{{ booking.car.full_name }} &bull; Created {{ booking.created_at|date:"M d, Y" }}</p>
+        </div>
+        <span class="badge fs-6 {% if booking.status == 'APPROVED' or booking.status == 'COMPLETED' %}bg-success{% elif booking.status == 'ACTIVE' %}bg-primary{% elif booking.status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+            {{ booking.get_status_display }}
+        </span>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="de-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Trip Details</h5>
+                <table class="table table-sm mb-0">
+                    <tr><td class="text-muted">Customer</td><td class="text-end fw-semibold">{{ booking.user.get_full_name|default:booking.user.username }}</td></tr>
+                    <tr><td class="text-muted">Vehicle</td><td class="text-end fw-semibold">{{ booking.car.full_name }} ({{ booking.car.registration_number }})</td></tr>
+                    <tr><td class="text-muted">Pickup</td><td class="text-end fw-semibold">{{ booking.pickup_date }} — {{ booking.pickup_location }}</td></tr>
+                    <tr><td class="text-muted">Return</td><td class="text-end fw-semibold">{{ booking.return_date }} — {{ booking.return_location }}</td></tr>
+                    <tr><td class="text-muted">Rental Duration</td><td class="text-end fw-semibold">{{ booking.rental_days }} day{{ booking.rental_days|pluralize }}</td></tr>
+                    {% if booking.notes %}
+                        <tr><td class="text-muted">Notes</td><td class="text-end">{{ booking.notes }}</td></tr>
+                    {% endif %}
+                    {% if booking.cancellation_reason %}
+                        <tr><td class="text-muted text-danger">Reason</td><td class="text-end text-danger">{{ booking.cancellation_reason }}</td></tr>
+                    {% endif %}
+                </table>
+            </div>
+
+            <div class="de-card p-4">
+                <h5 class="fw-bold mb-3">Payment History</h5>
+                {% if payments %}
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light"><tr><th>Transaction</th><th>Method</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                            <tbody>
+                                {% for p in payments %}
+                                    <tr>
+                                        <td class="small fw-semibold">{{ p.transaction_id }}</td>
+                                        <td class="small">{{ p.get_payment_method_display }}</td>
+                                        <td class="fw-semibold">{{ CURRENCY_SYMBOL }}{{ p.amount }}</td>
+                                        <td><span class="badge {% if p.status == 'PAID' %}bg-success{% elif p.status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ p.get_status_display }}</span></td>
+                                        <td class="text-end"><a href="{% url 'payments:receipt' p.pk %}" class="btn btn-sm btn-outline-primary">Receipt</a></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No payments recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="de-card p-4">
+                <h5 class="fw-bold mb-3">Price Breakdown</h5>
+                <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Daily Rate</span><span>{{ CURRENCY_SYMBOL }}{{ booking.daily_rate }}</span></div>
+                <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Days</span><span>&times; {{ booking.rental_days }}</span></div>
+                <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Subtotal</span><span>{{ CURRENCY_SYMBOL }}{{ booking.subtotal }}</span></div>
+                <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Tax</span><span>{{ CURRENCY_SYMBOL }}{{ booking.tax_amount }}</span></div>
+                {% if rental and rental.late_fee > 0 %}
+                    <div class="d-flex justify-content-between small text-danger mb-2"><span>Late Return Fee ({{ rental.late_days }} days)</span><span>{{ CURRENCY_SYMBOL }}{{ rental.late_fee }}</span></div>
+                {% endif %}
+                {% if rental and rental.damage_fee > 0 %}
+                    <div class="d-flex justify-content-between small text-danger mb-2"><span>Damage Fee</span><span>{{ CURRENCY_SYMBOL }}{{ rental.damage_fee }}</span></div>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between fs-5 fw-bold mb-4">
+                    <span>Grand Total</span>
+                    <span class="text-primary">{{ CURRENCY_SYMBOL }}{{ booking.grand_total }}</span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    {% if not booking.is_paid and booking.status != 'CANCELLED' and booking.status != 'REJECTED' %}
+                        <a href="{% url 'payments:checkout' booking.pk %}" class="btn btn-accent">
+                            <i class="fa-solid fa-credit-card me-2"></i>Proceed to Payment
+                        </a>
+                    {% endif %}
+                    {% if booking.can_cancel or user.is_admin_user and booking.status == 'PENDING' %}
+                        <form method="post" action="{% url 'bookings:cancel' booking.pk %}" data-confirm="Are you sure you want to cancel this booking?">
+                            {% csrf_token %}
+                            <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="Optional cancellation reason">
+                            <button type="submit" class="btn btn-outline-danger w-100">Cancel Booking</button>
+                        </form>
+                    {% endif %}
+                    <a href="{% url 'bookings:my_bookings' %}" class="btn btn-outline-secondary">Back to Bookings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

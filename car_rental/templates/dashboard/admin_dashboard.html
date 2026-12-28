@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — DriveEase{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="fw-bold mb-1">Admin Dashboard</h1>
+            <p class="text-white-50 mb-0">Real-time overview of fleet, reservations, rentals, and revenue.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'cars:create' %}" class="btn btn-accent btn-sm"><i class="fa-solid fa-plus me-1"></i>Add Car</a>
+            <a href="{% url 'cars:manage' %}" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-car me-1"></i>Fleet</a>
+            <a href="{% url 'bookings:manage' %}" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-list-check me-1"></i>Bookings</a>
+            <a href="{% url 'rentals:manage' %}" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-key me-1"></i>Rentals</a>
+            <a href="{% url 'payments:manage' %}" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-credit-card me-1"></i>Payments</a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- 8 Required KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-users"></i></div>
+                <div><div class="kpi-value">{{ stats.total_customers }}</div><div class="kpi-label">Registered Customers</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-dark bg-opacity-10 text-dark"><i class="fa-solid fa-car"></i></div>
+                <div><div class="kpi-value">{{ stats.total_cars }}</div><div class="kpi-label">Total Cars</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="fa-solid fa-circle-check"></i></div>
+                <div><div class="kpi-value">{{ stats.available_cars }}</div><div class="kpi-label">Available Cars</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="fa-solid fa-key"></i></div>
+                <div><div class="kpi-value">{{ stats.rented_cars }}</div><div class="kpi-label">Rented Cars</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-info bg-opacity-10 text-info"><i class="fa-solid fa-calendar-days"></i></div>
+                <div><div class="kpi-value">{{ stats.total_bookings }}</div><div class="kpi-label">Total Bookings</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="fa-solid fa-hourglass-half"></i></div>
+                <div><div class="kpi-value">{{ stats.pending_bookings }}</div><div class="kpi-label">Pending Bookings</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="fa-solid fa-flag-checkered"></i></div>
+                <div><div class="kpi-value">{{ stats.completed_bookings }}</div><div class="kpi-label">Completed Bookings</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-dollar-sign"></i></div>
+                <div><div class="kpi-value">{{ CURRENCY_SYMBOL }}{{ stats.total_revenue|floatformat:0 }}</div><div class="kpi-label">Total Revenue</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="de-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Monthly Revenue</h5>
+                <canvas id="revenueChart" height="120"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="de-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Bookings by Status</h5>
+                <canvas id="statusChart" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings Table -->
+    <div class="de-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Recent Bookings</h5>
+            <a href="{% url 'bookings:manage' %}" class="btn btn-sm btn-outline-primary">Manage All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for b in recent_bookings %}
+                        <tr>
+                            <td class="fw-semibold"><a href="{% url 'bookings:detail' b.pk %}" class="text-decoration-none">{{ b.reference }}</a></td>
+                            <td>{{ b.user.get_full_name|default:b.user.username }}</td>
+                            <td>{{ b.car.full_name }}</td>
+                            <td>{{ b.pickup_date }} &rarr; {{ b.return_date }}</td>
+                            <td class="fw-bold">{{ CURRENCY_SYMBOL }}{{ b.grand_total }}</td>
+                            <td><span class="badge {% if b.status == 'APPROVED' or b.status == 'COMPLETED' %}bg-success{% elif b.status == 'PENDING' %}bg-warning text-dark{% elif b.status == 'ACTIVE' %}bg-primary{% else %}bg-danger{% endif %}">{{ b.get_status_display }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">No bookings yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    const revLabels = {{ revenue_labels_json|safe }};
+    const revValues = {{ revenue_values_json|safe }};
+    new Chart(document.getElementById("revenueChart"), {
+        type: "bar",
+        data: {
+            labels: revLabels.length ? revLabels : ["No Paid Data"],
+            datasets: [{
+                label: "Revenue ({{ CURRENCY_SYMBOL }})",
+                data: revValues.length ? revValues : [0],
+                backgroundColor: "#1e3a8a",
+                borderRadius: 8
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    const stLabels = {{ status_labels_json|safe }};
+    const stValues = {{ status_values_json|safe }};
+    new Chart(document.getElementById("statusChart"), {
+        type: "doughnut",
+        data: {
+            labels: stLabels.length ? stLabels : ["No Bookings"],
+            datasets: [{
+                data: stValues.length ? stValues : [1],
+                backgroundColor: ["#f59e0b", "#10b981", "#2563eb", "#0f172a", "#ef4444", "#64748b"]
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+</script>
+{% endblock %}

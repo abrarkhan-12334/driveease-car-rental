@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}{{ car.full_name }} — DriveEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:list' %}">Cars</a></li>
+            <li class="breadcrumb-item active">{{ car.full_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="de-card overflow-hidden">
+                <div style="height: 380px; background: #1e293b;">
+                    {% if car.image %}
+                        <img src="{{ car.image.url }}" alt="{{ car.full_name }}" class="w-100 h-100 object-fit-cover">
+                    {% else %}
+                        <div class="car-placeholder">
+                            <i class="fa-solid fa-car-side fa-5x mb-2 opacity-75"></i>
+                            <span class="fs-5 fw-semibold">{{ car.full_name }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="p-4">
+                    <h4 class="fw-bold mb-2">Overview</h4>
+                    <p class="text-muted">{{ car.description|default:"Well-maintained vehicle ready for city and highway driving." }}</p>
+                    {% if car.feature_list %}
+                        <h6 class="fw-bold mt-4 mb-2">Key Features</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for feat in car.feature_list %}
+                                <span class="badge bg-light text-dark border"><i class="fa-solid fa-check text-success me-1"></i>{{ feat }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="de-card p-4 mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Customer Reviews ({{ reviews.count }})</h5>
+                    {% if car.average_rating %}
+                        <span class="badge bg-warning text-dark fs-6"><i class="fa-solid fa-star me-1"></i>{{ car.average_rating }} / 5</span>
+                    {% endif %}
+                </div>
+
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'cars:add_review' car.pk %}" class="border rounded p-3 bg-light mb-4">
+                        {% csrf_token %}
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Rating</label>
+                                {{ review_form.rating }}
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label small fw-semibold">Your Review</label>
+                                {{ review_form.comment }}
+                            </div>
+                            <div class="col-12 mt-2">
+                                <button type="submit" class="btn btn-brand btn-sm">{% if user_review %}Update Review{% else %}Post Review{% endif %}</button>
+                            </div>
+                        </div>
+                    </form>
+                {% endif %}
+
+                {% for review in reviews %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ review.user.get_full_name|default:review.user.username }}</strong>
+                            <span class="text-warning small">{% for i in "12345" %}{% if forloop.counter <= review.rating %}<i class="fa-solid fa-star"></i>{% else %}<i class="fa-regular fa-star"></i>{% endif %}{% endfor %}</span>
+                        </div>
+                        <p class="small text-muted mb-1 mt-1">{{ review.comment }}</p>
+                        <small class="text-secondary">{{ review.created_at|date:"M d, Y" }}</small>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small mb-0">No reviews yet. Be the first to review this car!</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="de-card p-4 sticky-top" style="top: 90px;">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="small text-muted fw-semibold">{{ car.brand.name }} &bull; {{ car.year }}</div>
+                        <h2 class="fw-bold mb-0">{{ car.model_name }}</h2>
+                    </div>
+                    <span class="badge {% if car.status == 'AVAILABLE' %}bg-success{% elif car.status == 'RENTED' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                        {{ car.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="p-3 rounded bg-light d-flex justify-content-between align-items-center mb-4">
+                    <span class="text-muted fw-semibold">Daily Rental Rate</span>
+                    <span class="fs-3 fw-bold text-primary">{{ CURRENCY_SYMBOL }}{{ car.daily_price }}<small class="fs-6 text-muted fw-normal">/day</small></span>
+                </div>
+
+                <table class="table table-sm small mb-4">
+                    <tr><td class="text-muted">Registration #</td><td class="text-end fw-semibold">{{ car.registration_number }}</td></tr>
+                    <tr><td class="text-muted">Fuel Type</td><td class="text-end fw-semibold">{{ car.get_fuel_type_display }}</td></tr>
+                    <tr><td class="text-muted">Transmission</td><td class="text-end fw-semibold">{{ car.get_transmission_display }}</td></tr>
+                    <tr><td class="text-muted">Seating Capacity</td><td class="text-end fw-semibold">{{ car.seating_capacity }} Passengers</td></tr>
+                    <tr><td class="text-muted">Color</td><td class="text-end fw-semibold">{{ car.color }}</td></tr>
+                    <tr><td class="text-muted">Mileage</td><td class="text-end fw-semibold">{{ car.mileage }} km</td></tr>
+                </table>
+
+                {% if car.is_bookable %}
+                    <a href="{% url 'bookings:create' car.pk %}" class="btn btn-accent btn-lg w-100 mb-2">
+                        <i class="fa-solid fa-calendar-plus me-2"></i>Book This Car
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary btn-lg w-100 mb-2" disabled>Currently Unavailable</button>
+                {% endif %}
+
+                {% if upcoming_bookings %}
+                    <div class="mt-4">
+                        <h6 class="fw-bold small text-uppercase text-muted">Reserved Dates</h6>
+                        <ul class="list-group list-group-flush small">
+                            {% for b in upcoming_bookings %}
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span>{{ b.pickup_date }} &rarr; {{ b.return_date }}</span>
+                                    <span class="badge bg-secondary-subtle text-dark">{{ b.status }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

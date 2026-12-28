@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}About Us — DriveEase{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="fw-bold mb-1">About DriveEase</h1>
+        <p class="text-white-50 mb-0">Modern, database-driven vehicle rental management.</p>
+    </div>
+</div>
+<div class="container pb-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+            <div class="de-card p-4 p-lg-5">
+                <h3 class="fw-bold mb-3">Our Mission</h3>
+                <p class="text-muted">
+                    DriveEase Car Rental Management System simplifies vehicle rentals for both customers and fleet managers.
+                    Customers can browse available cars, compare specifications, check real-time date availability, and complete
+                    bookings with instant receipts. Administrators get full control over the fleet, booking approvals,
+                    returns, late-fee calculations, and revenue analytics.
+                </p>
+                <div class="row g-3 mt-3">
+                    <div class="col-4">
+                        <div class="p-3 rounded bg-light text-center">
+                            <div class="fw-bold fs-4 text-primary">{{ total_cars }}</div>
+                            <div class="small text-muted">Fleet Cars</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded bg-light text-center">
+                            <div class="fw-bold fs-4 text-primary">{{ total_brands }}</div>
+                            <div class="small text-muted">Top Brands</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded bg-light text-center">
+                            <div class="fw-bold fs-4 text-primary">{{ total_customers }}</div>
+                            <div class="small text-muted">Customers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="de-card p-4">
+                <h5 class="fw-bold mb-3">Why Rent With Us</h5>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex justify-content-between"><span>Fleet Quality</span><strong>Regularly Inspected</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span>Pricing</span><strong>Transparent Daily Rates</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span>Booking</span><strong>Instant Confirmation</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span>Availability</span><strong>24/7 Support</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span>Privacy</span><strong>Protected Accounts</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

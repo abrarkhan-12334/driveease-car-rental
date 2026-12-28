@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Manage Bookings — DriveEase Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="fw-bold mb-1">Manage Bookings</h1>
+        <p class="text-white-50 mb-0">Approve, reject, or hand over vehicles for customer reservations.</p>
+    </div>
+</div>
+<div class="container pb-5">
+    <div class="de-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'bookings:manage' %}" class="btn btn-sm {% if not selected_status %}btn-brand{% else %}btn-outline-secondary{% endif %}">All</a>
+            {% for val, label in status_choices %}
+                <a href="?status={{ val }}" class="btn btn-sm {% if selected_status == val %}btn-brand{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Ref # or username...">
+            <button class="btn btn-sm btn-brand">Search</button>
+        </form>
+    </div>
+
+    <div class="de-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Ref #</th><th>Customer</th><th>Car</th><th>Dates</th><th>Total</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                        <tr>
+                            <td class="fw-semibold"><a href="{% url 'bookings:detail' b.pk %}" class="text-decoration-none">{{ b.reference }}</a></td>
+                            <td>{{ b.user.username }}</td>
+                            <td>{{ b.car.full_name }}</td>
+                            <td class="small">{{ b.pickup_date }} &rarr; {{ b.return_date }}</td>
+                            <td class="fw-bold">{{ CURRENCY_SYMBOL }}{{ b.grand_total }}</td>
+                            <td>
+                                <span class="badge {% if b.status == 'APPROVED' or b.status == 'COMPLETED' %}bg-success{% elif b.status == 'ACTIVE' %}bg-primary{% elif b.status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ b.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                {% if b.status == 'PENDING' %}
+                                    <form method="post" action="{% url 'bookings:action' b.pk 'approve' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+                                    <form method="post" action="{% url 'bookings:action' b.pk 'reject' %}" class="d-inline" data-confirm="Reject booking {{ b.reference }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Reject</button></form>
+                                {% elif b.status == 'APPROVED' %}
+                                    <form method="post" action="{% url 'bookings:action' b.pk 'checkout' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-brand">Check Out Car</button></form>
+                                {% else %}
+                                    <a href="{% url 'bookings:detail' b.pk %}" class="btn btn-sm btn-outline-secondary">Details</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">No bookings found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

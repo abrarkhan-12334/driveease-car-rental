@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Process Vehicle Return — DriveEase{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="fw-bold mb-1">Process Vehicle Return</h1>
+        <p class="text-white-50 mb-0">{{ rental.car.full_name }} &bull; Ref {{ rental.booking.reference }}</p>
+    </div>
+</div>
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="de-card p-4 p-lg-5">
+                {% if preview_late_days > 0 %}
+                    <div class="alert alert-warning small">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        This rental is <strong>{{ preview_late_days }} day{{ preview_late_days|pluralize }} overdue</strong>. Estimated late fee ({{ LATE_FEE_MULTIPLIER }}x daily rate): <strong>{{ CURRENCY_SYMBOL }}{{ preview_late_fee }}</strong>.
+                    </div>
+                {% endif %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-brand flex-grow-1">Complete Return &amp; Mark Available</button>
+                        <a href="{% url 'rentals:manage' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
